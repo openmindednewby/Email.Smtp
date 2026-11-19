@@ -1,0 +1,5 @@
+src/Email.Smtp/Services/SmtpEmailService.cs 1
+tests/Email.Smtp.Tests/EmailProviderSelectionTests.cs 2
+tests/Email.Smtp.Tests/ResendEmailServiceTests.cs 3
+tests/Email.Smtp.Tests/SmtpEmailServiceEventContractTests.cs 4
+tests/Email.Smtp.Tests/SmtpEmailServiceHeaderTests.cs 2
