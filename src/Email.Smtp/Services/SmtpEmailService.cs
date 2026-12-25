@@ -157,6 +157,11 @@ public class SmtpEmailService : IEmailService
       bodyBuilder.TextBody = message.PlainTextBody;
     }
 
+    foreach (var attachment in message.Attachments ?? [])
+    {
+      bodyBuilder.Attachments.Add(attachment.FileName, attachment.Content, ContentType.Parse(attachment.ContentType));
+    }
+
     mimeMessage.Body = bodyBuilder.ToMessageBody();
     return mimeMessage;
   }

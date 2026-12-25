@@ -168,8 +168,16 @@ public class ResendEmailService : IEmailService
       Text = string.IsNullOrEmpty(message.PlainTextBody) ? null : message.PlainTextBody,
       ReplyTo = string.IsNullOrEmpty(message.ReplyTo) ? null : message.ReplyTo,
       Headers = headers,
+      Attachments = message.Attachments is { Count: > 0 } attachments ? [.. attachments.Select(ToResendAttachment)] : null,
     };
   }
+
+  private static ResendAttachment ToResendAttachment(EmailAttachment attachment) => new()
+  {
+    FileName = attachment.FileName,
+    Content = Convert.ToBase64String(attachment.Content),
+    ContentType = attachment.ContentType,
+  };
 
   private static async Task<string?> ReadMessageIdAsync(
     HttpResponseMessage response,
@@ -212,7 +220,23 @@ public class ResendEmailService : IEmailService
 
     [JsonPropertyName("headers")]
     public Dictionary<string, string>? Headers { get; init; }
+
+    [JsonPropertyName("attachments")]
+    public ResendAttachment[]? Attachments { get; init; }
   }
+
+  private sealed record ResendAttachment
+  {
+    [JsonPropertyName("filename")]
+    public required string FileName { get; init; }
+
+    [JsonPropertyName("content")]
+    public required string Content { get; init; }
+
+    [JsonPropertyName("content_type")]
+    public required string ContentType { get; init; }
+  }
+
 
   /// <summary>Success response body from Resend — carries the message id.</summary>
   private sealed record ResendSendResponse

@@ -251,4 +251,23 @@ public class ResendEmailServiceTests
 
     result.IsSuccess.Should().BeTrue();
   }
+
+  [Fact]
+  public async Task SendAsync_WithPdfAttachment_SendsBase64AttachmentInPayload()
+  {
+    var handler = new CapturingHandler(HttpStatusCode.OK, "{\"id\":\"abc-123\"}");
+    var service = BuildService(handler);
+    var message = SampleMessage() with
+    {
+      Attachments = [new EmailAttachment { FileName = "invoice-2026-12.pdf", ContentType = "application/pdf", Content = [0x25, 0x50, 0x44, 0x46] }],
+    };
+
+    await service.SendAsync(message);
+
+    using var doc = JsonDocument.Parse(handler.RequestBody!);
+    var attachment = doc.RootElement.GetProperty("attachments")[0];
+    attachment.GetProperty("filename").GetString().Should().Be("invoice-2026-12.pdf");
+    attachment.GetProperty("content_type").GetString().Should().Be("application/pdf");
+    attachment.GetProperty("content").GetString().Should().Be("JVBERg==");
+  }
 }
