@@ -42,7 +42,7 @@ public sealed class SmtpEmailServiceAttachmentTests
 
     var part = service.Captured!.Attachments.OfType<MimePart>().Single();
     using var stream = new MemoryStream();
-    part.Content.DecodeTo(stream);
+    await part.Content!.DecodeToAsync(stream);
     part.FileName.Should().Be("invoice-2026-12.pdf");
     part.ContentType.MimeType.Should().Be("application/pdf");
     stream.ToArray().Should().Equal(0x25, 0x50, 0x44, 0x46);
